@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solaze Document Analyzer</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="header">
+        <span class="badge">AI Document Tool</span>
+        <h1>Solaze Document Analyzer</h1>
+        <p>Upload a document and instantly extract insights, summaries, and action points.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="card">
+        <label>Upload your document (.txt or .pdf)</label>
+        <input type="file" name="file" id="file-input">
+        <p id="file-name" class="file-name">No file selected</p>
+
+
+        <button id="submit-btn" type="submit">
+            <span id="btn-text">Analyze Document</span>
+        </button>
+
+    </form>
+
+    <div class="result-card">
+
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        {% if summary or key_points or actions %}
+
+            <h3>Summary</h3>
+            <p>{{ summary }}</p>
+
+            <h3>Key Points</h3>
+            <ul>
+                {% for p in key_points %}
+                    <li>{{ p }}</li>
+                {% endfor %}
+            </ul>
+
+            <h3>Action Items</h3>
+            {% if actions %}
+                <ul>
+                    {% for a in actions %}
+                        <li>{{ a }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">No action items found.</p>
+            {% endif %}
+
+            <button id="copy-btn" onclick="copyAnalysis()">Copy Analysis</button>
+
+        {% else %}
+            <p class="empty-state">Upload a document to see insights.</p>
+        {% endif %}
+
+    </div>
+
+    <footer>
+        Built by Ezekiel — AI Automation Developer in training
+    </footer>
+
+</div>
+
+<script>
+document.querySelector("form").addEventListener("submit", function() {
+    const btn = document.getElementById("submit-btn");
+    const text = document.getElementById("btn-text");
+
+    btn.disabled = true;
+    text.innerText = "Analyzing...";
+});
+
+function copyAnalysis() {
+    const resultText = document.querySelector(".result-card").innerText;
+    navigator.clipboard.writeText(resultText);
+
+    const btn = document.getElementById("copy-btn");
+    btn.innerText = "Copied!";
+
+    setTimeout(() => {
+        btn.innerText = "Copy Analysis";
+    }, 2000);
+}
+
+const fileInput = document.getElementById("file-input");
+const fileName = document.getElementById("file-name");
+
+fileInput.addEventListener("change", function() {
+    if (this.files.length > 0) {
+        fileName.innerText = this.files[0].name;
+    } else {
+        fileName.innerText = "No file selected";
+    }
+});
+</script>
+
+</body>
+</html>
